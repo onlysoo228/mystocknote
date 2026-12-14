@@ -1,0 +1,30 @@
+name: 매일 시세 수집
+
+on:
+  schedule:
+    - cron: "30 5 * * 1-5"   # 평일 14:30(한국시간). 전날 데이터가 13시 이후 공개됨
+  workflow_dispatch:          # GitHub 화면에서 수동 실행 버튼
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 수집 및 지표 계산
+        env:
+          SERVICE_KEY: ${{ secrets.SERVICE_KEY }}
+        run: python scripts/collect.py
+      - name: 결과 저장
+        run: |
+          git config user.name "mystocknote-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "data: $(date +%F) 시세 갱신"
+          git push
+# 실패하면 GitHub가 저장소 주인에게 자동으로 메일을 보냅니다.
