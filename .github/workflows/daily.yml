@@ -24,7 +24,7 @@ jobs:
         run: |
           git config user.name "mystocknote-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data
+          git add data config/listing.json || git add data
           git diff --cached --quiet || git commit -m "data: $(date +%F) 시세 갱신"
           git push
 # 실패하면 GitHub가 저장소 주인에게 자동으로 메일을 보냅니다.
